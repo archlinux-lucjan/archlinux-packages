@@ -9,7 +9,7 @@ _mode=release
 pkgname=scx-scheds-git
 _gitname=scx
 pkgver=1.1.5.r21.gaa229fdca
-pkgrel=1
+pkgrel=2
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
 arch=('x86_64')
@@ -40,6 +40,7 @@ a69da96834e9ef28033cb0d21f7589c846e49214 # scx_utils: Drop three more dependenci
 54a9c37904a43a7fdd8067beac9dcf8d04828631 # scheds: Drop dependencies that no scheduler source refers to
 0feafb47672f03b8068619114091a619441d53f6 # scx_utils: Drop build-dependencies the build script does not use
 bfc935bb5520bb7d9784a34238faa7af2ead2505 # scx_flow: bump to 5.3.5
+a0b721438953ff34c828a49b52ddc95a3eb33add # scx_flow: bump to 5.3.9
 )
 
 _reverts=(
