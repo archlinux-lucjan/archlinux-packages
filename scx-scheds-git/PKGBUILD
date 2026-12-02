@@ -8,7 +8,7 @@ _mode=release
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r29.g14797b19f
+pkgver=1.1.5.r31.g6cf93b8d1
 pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
@@ -36,11 +36,15 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-02ccc375c88a5431b8836f1c854325dab26a91a3 # scx_utils: Drop three more dependencies that nothing uses
-7f72e104ff534b7dbecbcf0e6c9485693f9d1ae5 # scheds: Drop dependencies that no scheduler source refers to
-ff3722991b68717446b8addf3d122706eb0e006c # scx_utils: Drop build-dependencies the build script does not use
-09e526b755c9d74df9dab39f6078487c56fe799a # scx_flow: bump to 5.3.5
-4dc63b1a6e22c59e6aee776d28a0c2df63a37618 # scx_flow: bump to 5.3.9
+b17a76d2972a154f8975a096cbe0e1a7245e8a77 # scx_utils: Drop three more dependencies that nothing uses
+72cd6cee4852ba9ee05fba07d057c30591202f6d # scheds: Drop dependencies that no scheduler source refers to
+cd11c9e892a98c43a9f306870db85221e93b820d # scx_utils: Drop build-dependencies the build script does not use
+cfc5a20c6f127378ebda7b0cba39cb1e0c7a41f1 # scx_flow: bump to 5.3.5
+e86e4097ff06d078fe7bac6f6c71e0e6c488d408 # scx_flow: bump to 5.3.9
+cd53302fe4b1fbe45f22aaf7ba2db9d50d4c4987 # scx_cake: docs: keep the nightly research and state records
+b094f0adb4a479923b31db077de8d907007eeeb4 # scx_cake: bench: check the call depth the older verifiers allow
+3669909b4f6c677a184a96dccd474eba57f576f2 # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+e0c0910e3be38b119eb6a25d7dbcbadf8938a6a1 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
 )
 
 _reverts=(
