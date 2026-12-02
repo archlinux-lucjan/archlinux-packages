@@ -11,7 +11,7 @@ pkgname=(
   'shelly-notify-git'
   'shelly-notify-none-git'
 )
-pkgver=3.4.2.r76.gabc89691
+pkgver=3.4.2.r78.g6770ae03
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
@@ -90,7 +90,6 @@ a5fd552c085fc87c356975d4414dc57695d26db9 # Propagate backend error detail across
 352dadbfdc045ed668dd867c95f40c56e64b4239 # Add update translations script
 a75ba646483ecb821e968942f7ce46cab341ffd6 # Add documentation for translation work on the TUI
 55c8d9f96659da8deab7d57895f9d8e777306305 # Install TUI translation catalogs in CachyOS and git packages
-d156463da234ba82121bb94b198a71387c6998b4 # i18n: drop duplicate messages from the Hungarian GTK catalog
 )
 
 _reverts=(
