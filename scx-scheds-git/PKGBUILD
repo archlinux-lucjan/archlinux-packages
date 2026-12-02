@@ -2,13 +2,13 @@
 # Maintainer: Piotr Górski <lucjan.lucjanov@gmail.com>
 # Contributor: Tejun Heo <tj@kernel.org>
 
-# Available profiles: “release”, “release-tiny”, “release-fast“
+# Available profiles: “release”, “release-tiny”, “release-fast“, "release-dist"
 # See: https://github.com/sched-ext/scx/blob/main/Cargo.toml
-_mode=release
+_mode=release-dist
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r42.g902bf7c87
+pkgver=1.1.5.r46.g99c1c903c
 pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
@@ -36,15 +36,15 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-b5d04e3730600962d8fb6490f64b1dec261ce8fd # scx_utils: Drop three more dependencies that nothing uses
-84d638c8dff9f4dcdb0873e8615cda344a4d4a38 # scheds: Drop dependencies that no scheduler source refers to
-a6bb16e70231b58364e17dd73511cb8d929262ad # scx_utils: Drop build-dependencies the build script does not use
-6603e2d68c4c7418109553640bca2afc02d4f6d4 # scx_flow: bump to 5.3.5
-85b9added478b0af1df7ec81376492a896e1f967 # scx_flow: bump to 5.3.9
-a0426f4b55078840f9c272a06bc77b41001782b4 # scx_cake: docs: keep the nightly research and state records
-0bbd9d2d7eec741c9dcde0eda19d013696140f91 # scx_cake: bench: check the call depth the older verifiers allow
-d44ced354400aa997cc1aa21d97dec3e9a72b2d0 # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-faa836385a1b9882ff9da513574b341c8d795cb3 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+814ebaccbb602dbafb36484b89281af7309cc31f # scx_utils: Drop three more dependencies that nothing uses
+aeace822fe12b0a39e496358e633a7ea33f78549 # scheds: Drop dependencies that no scheduler source refers to
+9638c94789e630f92898830a924fae393d3334b4 # scx_utils: Drop build-dependencies the build script does not use
+3479f5f69740078e794ecd10262660c3d567f75c # scx_flow: bump to 5.3.5
+308b509954ed347d6fc4ed632395e0beaba26e48 # scx_flow: bump to 5.3.9
+99a1ff5aa93ee0fd2a90f8751f412a41cc97ff38 # scx_cake: docs: keep the nightly research and state records
+efceffdf642e3cbd96623a2822341a978961e14a # scx_cake: bench: check the call depth the older verifiers allow
+219cd8565c440768c56f28d6ba9130efd89a153d # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+5f2ca415c370dc14e3901fe8fe9d091108bce8a0 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
 )
 
 _reverts=(
