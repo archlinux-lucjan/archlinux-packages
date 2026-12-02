@@ -11,7 +11,7 @@ pkgname=(
   'shelly-notify-git'
   'shelly-notify-none-git'
 )
-pkgver=3.4.2.r51.g15f83339
+pkgver=3.4.2.r76.gabc89691
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
@@ -64,6 +64,33 @@ _zig_build() {
 }
 
 _backports=(
+7897e39d98fb52c1f7e96b0d9b07e58aedef56f6 # Add translation service
+9d315115353cc69f5bb57db48feb06cb17debeb4 # Add TUI language selection and catalog discovery
+a1b175c0183df0557f4486bc1102454619c90348 # Add baseline TUI po and pot files for english and brazilian portuguese
+e9d866fb3ce9315cf3049788dffb798e81b30611 # Implement translations helper on hardcoded strings across TUI
+564c63cae30158282b39e950f726e0f779f7d595 # Add entries on po and pot files
+b1a513eb6ffb622d5a03aa99f7132f426080c48d # Add helper for plural count handling within translations
+c391df26377b3a5a38e0d342761a07926476b434 # Implement plural form translations on hardcoded strings across codebase
+18664df4007d520fdaf5a1d03037219b0fb5b293 # Add validation tool for translation placeholder calls
+81069cd87a3ed5e9d4bcc9e349e13e42bbfc4e9c # Use full-sentence templates for plural translations
+7c3154176de4401ebc14e878f046c5ae5d8999b2 # Implement pt_BR translation
+efc67a9a0364140847235cf1b5c00d2a2628ebec # Translate TUI command labels and help text
+1a1ad9c95522cdf669e631cb08f9ad8887d7c719 # Measure translated label widths in TUI layouts
+475295d8ccfbc274a72f4ab25a53cd1bd7cc99a1 # Fix missing translations due to hardcoded strings
+decfbd93a8321ef987b358b4049f84aa61cfc284 # Harden TUI layouts for translated text
+b26fdab14d6c8c0dac5de6d45f353136befa2966 # Translate remaining TUI model and service strings
+ac4cb6669cb61957da9bcf50c3196d9e530d84c8 # Add version metadata to Flatpak view and reposition Pkgbuild preview button for better mouse navigation
+3922213aeea93cd3f7ab2a68e21664e34cac7d69 # Standardize TUI error messages
+c568caa3dcabae5bc3fa4669aa3bf4ae70f212ed # Prevent crash when updating pkgbuilds
+7d20a694c8222b584f44a734a8477ad164719539 # Resolve the saved language before constructing models
+c2f1f7f6f8c3f6a903164acfcb0278a402733ae6 # Add indexing to translation entries
+a5fd552c085fc87c356975d4414dc57695d26db9 # Propagate backend error detail across CLI failures
+43654bda47603cc1649104ddfa00287f16618479 # Replace operation success verbs with result phrases
+8b0bb1b27177a01a0fd6d6d02ad82678211a7f67 # Ship TUI translation catalogs in packages and releases
+352dadbfdc045ed668dd867c95f40c56e64b4239 # Add update translations script
+a75ba646483ecb821e968942f7ce46cab341ffd6 # Add documentation for translation work on the TUI
+55c8d9f96659da8deab7d57895f9d8e777306305 # Install TUI translation catalogs in CachyOS and git packages
+d156463da234ba82121bb94b198a71387c6998b4 # i18n: drop duplicate messages from the Hungarian GTK catalog
 )
 
 _reverts=(
@@ -158,7 +185,7 @@ build() {
   printf '\n.SH AUTHORS\nSeafoam Labs.\n' >> "${srcdir}/shelly.1"
 
   local domain component po
-  for domain in shelly-ui:Shelly.Ui.Gtk shelly-notifications:Shelly.Notifications.Zig; do
+  for domain in shelly-ui:Shelly.Ui.Gtk shelly-notifications:Shelly.Notifications.Zig shelly-tui:Shelly.Tui; do
     component="${domain#*:}"
     domain="${domain%%:*}"
     for po in "${component}"/po/*.po; do
@@ -317,6 +344,12 @@ package_shelly-tui-git() {
   conflicts=('shelly-tui')
 
   install -Dm755 "${srcdir}/out-tui/bin/Shelly_Tui" "${pkgdir}/usr/bin/shelly-tui"
+
+  local mo
+  for mo in "${srcdir}"/locale/*/LC_MESSAGES/shelly-tui.mo; do
+    [[ -f ${mo} ]] || continue
+    install -Dm644 "${mo}" "${pkgdir}/usr/share/locale/${mo#"${srcdir}"/locale/}"
+  done
 }
 
 package_shelly-notify-git() {
