@@ -2,15 +2,15 @@
 # Maintainer: Piotr Górski <lucjan.lucjanov@gmail.com>
 # Contributor: Tejun Heo <tj@kernel.org>
 
-# Available profiles: “release”, “release-tiny”, “release-fast“
+# Available profiles: “release”, “release-tiny”, “release-fast“, "release-dist"
 # See: https://github.com/sched-ext/scx/blob/main/Cargo.toml
-_mode=release
+_mode=release-dist
 
 pkgname=scx-scheds
 _gitname=scx
 pkgver=1.1.5
-_tagver=1.1.5-devario8
-pkgrel=1.4
+_tagver=1.1.5-devario9
+pkgrel=1.5
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
 arch=('x86_64')
@@ -31,15 +31,15 @@ makedepends=(
 options=(!lto)
 backup=('etc/default/scx')
 source=("git+https://github.com/Seafoam-Labs/scx?signed#tag=v$_tagver")
-sha256sums=('1cc90e1de87ed16a795472a01df9792a2bf346ae283c19183ddc9ad8659c7c52')
+sha256sums=('6701477e18f7d4c20f076e4664628b21fa37dcee6390398bbe24a5afa5201386')
 validpgpkeys=(
  399521CE9D6D65B35EEF0F8C79AFA05ABDB26C5A  # Piotr Gorski <lucjan.lucjanov@gmail.com>
 )
 
 _backports=(
-2bd486e0816dc6f1d238f92bcacd32988c6f650c # scx_utils: Drop three more dependencies that nothing uses
-894be97d888f4a8b86b0021775cef79a9770e2c9 # scheds: Drop dependencies that no scheduler source refers to
-5df25ec485fc15bc82f2b9b5c87aa0596180b3a2 # scx_utils: Drop build-dependencies the build script does not use
+d0c02d644b575d4e11376aa397b834fb7d00c9e7 # scx_utils: Drop three more dependencies that nothing uses
+22042d5098ec825a97217733361e3ddf8a1ef90d # scheds: Drop dependencies that no scheduler source refers to
+ab4de177c1c7fdd3dac7e31d01342b1b5b9064c4 # scx_utils: Drop build-dependencies the build script does not use
 )
 
 _reverts=(
