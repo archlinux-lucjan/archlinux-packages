@@ -8,7 +8,7 @@ _mode=release-dist
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r46.g99c1c903c
+pkgver=1.1.5.r50.g8f382a058
 pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
@@ -36,15 +36,16 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-814ebaccbb602dbafb36484b89281af7309cc31f # scx_utils: Drop three more dependencies that nothing uses
-aeace822fe12b0a39e496358e633a7ea33f78549 # scheds: Drop dependencies that no scheduler source refers to
-9638c94789e630f92898830a924fae393d3334b4 # scx_utils: Drop build-dependencies the build script does not use
-3479f5f69740078e794ecd10262660c3d567f75c # scx_flow: bump to 5.3.5
-308b509954ed347d6fc4ed632395e0beaba26e48 # scx_flow: bump to 5.3.9
-99a1ff5aa93ee0fd2a90f8751f412a41cc97ff38 # scx_cake: docs: keep the nightly research and state records
-efceffdf642e3cbd96623a2822341a978961e14a # scx_cake: bench: check the call depth the older verifiers allow
-219cd8565c440768c56f28d6ba9130efd89a153d # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-5f2ca415c370dc14e3901fe8fe9d091108bce8a0 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+f72d44cf8da6bda890edce581d74ae04b81e8f31 # scx_utils: Drop three more dependencies that nothing uses
+e2859cd5c461ac623c3be2b5b83ddc80436a7b3e # scheds: Drop dependencies that no scheduler source refers to
+2e36604fd29872345c2dc3570e1dd307809b5de2 # scx_utils: Drop build-dependencies the build script does not use
+ddbfd856152d8dc33e9f0aedd27dad9be62e3394 # scx_flow: bump to 5.3.5
+60d83f6042912f51a965d0fb0609d441154385bc # scx_flow: bump to 5.3.9
+da9460b1e58018f622ee88f58c69cb36b8ac4081 # scx_cake: docs: keep the nightly research and state records
+d02996e36812598adf1ca873b0271c0a7b85767d # scx_cake: bench: check the call depth the older verifiers allow
+24099c2cc623c9db490b180ce919c74044b10053 # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+89e066c446586791231cfb1c860b8c41ca6cfb79 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+78866b024f0b61c437eb4fdbd62843c53412760e # scx_flow: bump to 5.3.10
 )
 
 _reverts=(
