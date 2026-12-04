@@ -1,0 +1,75 @@
+# Maintainer: Piotr Górski <lucjan.lucjanov@gmail.com>
+
+# Available profiles: "release", "release-tiny", "release-fast", "release-dist"
+# See: https://github.com/sirlucjan/scx_truther/blob/master/Cargo.toml
+_mode=release-dist
+
+pkgname=scx-truther-git
+_pkgname=scx_truther
+pkgver=0.7.0.r118.g3ac775f
+pkgrel=1
+pkgdesc='A useless sched_ext scheduler built on scx_rustsched that tells the truth'
+url='https://github.com/sirlucjan/scx_truther'
+arch=('x86_64')
+license=('GPL-2.0-only')
+depends=(
+  libelf
+  zlib
+)
+makedepends=(
+  bpf-linker
+  cargo
+  clang
+  git
+  llvm
+  rust-src
+)
+provides=("scx-truther=$pkgver")
+conflicts=('scx-truther')
+options=(!lto)
+source=("git+https://github.com/sirlucjan/scx_truther")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  local _ver
+  _ver=$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml)
+  printf '%s.r%s.g%s' "$_ver" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd "$_pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+
+  # build.rs builds bpf/ with a cargo of its own, for the BPF target and
+  # with build-std. Fetch what that needs too, the dependencies of the
+  # standard library's workspace included, so that build() stays offline.
+  RUSTC_BOOTSTRAP=1 cargo fetch --locked --manifest-path bpf/Cargo.toml \
+    --target bpfel-unknown-none -Z build-std=core
+}
+
+build() {
+  cd "$_pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  # --frozen does not reach the cargo that build.rs starts, this does.
+  export CARGO_NET_OFFLINE=true
+  cargo build --frozen --profile="$_mode"
+}
+
+check() {
+  cd "$_pkgname"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  export CARGO_NET_OFFLINE=true
+  # The profile of build(): the dev profile would build every dependency
+  # and the BPF objects a second time.
+  cargo test --frozen --profile="$_mode"
+}
+
+package() {
+  cd "$_pkgname"
+  install -Dm755 "target/$_mode/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

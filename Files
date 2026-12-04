@@ -202,6 +202,8 @@
 │   └── PKGBUILD
 ├── scx-scheds-git
 │   └── PKGBUILD
+├── scx-truther-git
+│   └── PKGBUILD
 ├── sddm-git
 │   ├── 0001-Revert-cmake-remove-the-final-Arch-PAM-modules.patch
 │   └── PKGBUILD
@@ -245,4 +247,4 @@
     ├── Files
     └── PKGBUILD
 
-83 directories, 163 files
+84 directories, 164 files
