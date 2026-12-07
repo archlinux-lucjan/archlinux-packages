@@ -9,7 +9,7 @@ _mode=release-dist
 pkgname=scx-scheds-git
 _gitname=scx
 pkgver=1.1.5.r66.g05afd89e0
-pkgrel=1
+pkgrel=2
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
 arch=('x86_64')
@@ -35,18 +35,23 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-19d42150dab8e5556be34157c40ba44f245c8d46 # scx_utils: Drop three more dependencies that nothing uses
-26506056bc9a4deee3048e98fb7039bdbd662758 # scheds: Drop dependencies that no scheduler source refers to
-d05da6ad684b8cd230aeb13fc95f58850ad5ee8a # scx_utils: Drop build-dependencies the build script does not use
-cfe576526608ef33c307658b50ceb54f0a4d062c # scx_flow: bump to 5.3.5
-ce7d83caa7a37508383f1fe25108f87087fe1bff # scx_flow: bump to 5.3.9
-e81e9173465148dd6235d50f01081618cc9428b6 # scx_cake: docs: keep the nightly research and state records
-5e33e232d95b77e8a873ba359830d7ebcdd25110 # scx_cake: bench: check the call depth the older verifiers allow
-17f310d82c359a2ef321cabcbddafba7fdc1796c # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-4b604844534b74c5b89600da2c87146a92e2ed04 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
-2da3d3b4fa901ac155f6964badcccb89e5a38f94 # scx_flow: bump to 5.3.10
-6b6d582f3940f990db92cb26dcc6496a8d23ed6c # scx_flow: bump to 5.3.11
-f5fbc768a351113214c6c58db839fc4e139797bb # scx_flow: bump to 5.3.12
+12ac3becca6bfb88bc075d0675bd90b2ad4c97e4 # scx_utils, scx_cargo: update ruzstd to 0.9
+754fd7b59d2cb12114a2886ac61508d8884fe27c # treewide: update nix to 0.32
+74baa27c71283b8c35ac2a301f108ccf055a58cf # scx_lavd, scx_mavd: update itertools to 0.15
+e694894c7ba813407ee25e859a4cae923e347b74 # treewide: update nvml-wrapper to 0.13 and nvml-wrapper-sys to 0.10
+7e3c4f7ba6677d430d42fe1143f12a3907c04696 # scx_stats: update syn to 3
+17ce3da9114f2973b4c7486494b8b8c188553ca2 # scx_utils: Drop three more dependencies that nothing uses
+80aa31d4f3365ee9954922909130475125abeae3 # scheds: Drop dependencies that no scheduler source refers to
+7ec09876386758abcf7173986ca513a743a8fb19 # scx_utils: Drop build-dependencies the build script does not use
+ad0bf6550ce7a07c3dd436a0a3879b2aa56bec40 # scx_flow: bump to 5.3.5
+f86b705139cbf39650ca6f35708809f6354f3b5c # scx_flow: bump to 5.3.9
+f96f8a778926393d4aeb17fcd704fadab90b3de4 # scx_cake: docs: keep the nightly research and state records
+9077ecfbf36097b2a92da758f5b9338e0fad178d # scx_cake: bench: check the call depth the older verifiers allow
+8b407ff442276584e302cb95106b9db684283fd1 # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+72befabe7f18acd138af8ea2402f3c4d3dc6d02f # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+b200987b908d44ebfc2a364f5bdbf526c4e751d1 # scx_flow: bump to 5.3.10
+80a637d6a2558c76d6e701562e3bb3a3d6356cc1 # scx_flow: bump to 5.3.11
+d5d5baf532df796a11a35e37505158cccef7d9f1 # scx_flow: bump to 5.3.12
 )
 
 _reverts=(
