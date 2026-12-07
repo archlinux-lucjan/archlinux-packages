@@ -11,7 +11,7 @@ pkgname=(
   'shelly-notify'
   'shelly-notify-none'
 )
-pkgver=3.4.2
+pkgver=3.4.3
 pkgrel=1
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
@@ -40,7 +40,7 @@ makedepends=(
 )
 checkdepends=('ripgrep')
 source=("${pkgbase}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz")
-sha256sums=('824e923a96e0d78a245bbe7df35bb5c4fc96329384aafa084285f7cfd214b94c')
+sha256sums=('525932a633cb296f5d24ca47cef22f2587a2a7dcd1d5c50c2567ab5e67177117')
 
 # GitHub replaces "+" with "-" in archive top-level directory names.
 _srcdir="Shelly-ALPM-${pkgver//+/-}"
@@ -126,7 +126,7 @@ build() {
   printf '\n.SH AUTHORS\nSeafoam Labs.\n' >> "${srcdir}/shelly.1"
 
   local domain component po
-  for domain in shelly-ui:Shelly.Ui.Gtk shelly-notifications:Shelly.Notifications.Zig; do
+  for domain in shelly-ui:Shelly.Ui.Gtk shelly-notifications:Shelly.Notifications.Zig shelly-tui:Shelly.Tui; do
     component="${domain#*:}"
     domain="${domain%%:*}"
     for po in "${component}"/po/*.po; do
@@ -281,6 +281,12 @@ package_shelly-tui() {
   conflicts=('shelly-tui-git')
 
   install -Dm755 "${srcdir}/out-tui/bin/Shelly_Tui" "${pkgdir}/usr/bin/shelly-tui"
+
+  local mo
+  for mo in "${srcdir}"/locale/*/LC_MESSAGES/shelly-tui.mo; do
+    [[ -f ${mo} ]] || continue
+    install -Dm644 "${mo}" "${pkgdir}/usr/share/locale/${mo#"${srcdir}"/locale/}"
+  done
 }
 
 package_shelly-notify() {
