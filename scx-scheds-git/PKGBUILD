@@ -9,7 +9,7 @@ _mode=release-dist
 pkgname=scx-scheds-git
 _gitname=scx
 pkgver=1.1.5.r80.g52fec0f82
-pkgrel=1
+pkgrel=2
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
 arch=('x86_64')
@@ -35,19 +35,22 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-2d0582f528b04084175b8260e3e11431f15359d4 # scx_utils: Drop three more dependencies that nothing uses
-2dd43ce91d16833bfb7d9e2ca007da0d15cd0c22 # scheds: Drop dependencies that no scheduler source refers to
-4a0a4b14006a94a91417db2b7c22c687ef98ac60 # scx_utils: Drop build-dependencies the build script does not use
-6b7b5d612fd8e4200bba459147827e4220f361c3 # scx_flow: bump to 5.3.5
-2e2624bf773875ea5e247b5ead30d3c49b7e9c6d # scx_flow: bump to 5.3.9
-773bbbf8285242c485767c0b23d81804b59b23de # scx_cake: docs: keep the nightly research and state records
-094e946fc48db1b76f789c2e20cfffc09181dbaf # scx_cake: bench: check the call depth the older verifiers allow
-21d80ce532864f9da844548685029fa12aaf18ab # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-ea9da87b1a859cf5a1edce3f8d60742d868308b2 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
-55b7268ad67ce8846a82aeb4497547a8e2ce19e4 # scx_flow: bump to 5.3.10
-6ed8d057fc9c691dd85009c186e7baf2c162fafd # scx_flow: bump to 5.3.11
-e275b5ec0fe7a75328b3fe83089f570adec45a12 # scx_flow: bump to 5.3.12
-8c4d462c726da5818fe07d653bb44d37e20d7dcb # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
+a6e91c0f469f7635871d35519109c41603919731 # scx_utils: Drop three more dependencies that nothing uses
+3fb44a64e71cd8ad6a127acfe88d278b1bf0cab3 # scheds: Drop dependencies that no scheduler source refers to
+da595943affb4fd743c37c27cf5b44dc2a75a271 # scx_utils: Drop build-dependencies the build script does not use
+c91bd861f363d77821e2d39ec36da5e716eec4e3 # scx_utils: Drop tracing, which nothing uses
+32e1d93f837b4be91558a42df5e3d22bbba961f9 # scx_stats: Drop proc-macro2, which nothing uses
+1765677bf7b6f4198c9aa730b4b84d8db90bedd8 # scx_raw_pmu: Drop the tempfile dev-dependency
+527660fb14fd4243525db667947794ea8fc6fe41 # scx_flow: bump to 5.3.5
+261a29764b0a9d4206f43649b560e3191189c94f # scx_flow: bump to 5.3.9
+77501d07e2d9e2e8a4cef2302f37075e6b030f29 # scx_cake: docs: keep the nightly research and state records
+90169426bcf15bec1c4072a5637bec392c561634 # scx_cake: bench: check the call depth the older verifiers allow
+0606079e75c5d733ac34b50a8b6139d1d8c4944f # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+445c5646b2c24140599d3e0c39ffd498cf7e80a2 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+07645fbc14b709d9e4d0e37305c7e61acde92130 # scx_flow: bump to 5.3.10
+e247986a3efd2f6d2b0e5681fb71c5746a355d2d # scx_flow: bump to 5.3.11
+77987b7043d38c15d4e838c352716f38c4c4113d # scx_flow: bump to 5.3.12
+5d2162913f542601c0f647e6ff09046616fe03f2 # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
 )
 
 _reverts=(
