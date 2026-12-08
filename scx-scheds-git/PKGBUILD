@@ -8,7 +8,7 @@ _mode=release-dist
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r78.g2507408cf
+pkgver=1.1.5.r80.g52fec0f82
 pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
@@ -35,19 +35,19 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-020f6c0fc7f147c61d13818e082776224d076d83 # scx_utils: Drop three more dependencies that nothing uses
-318bf52a04507aaad41df3d3a50adeffc206c0bd # scheds: Drop dependencies that no scheduler source refers to
-4b94ace6064a0570361d8e2804c55757fcc01efe # scx_utils: Drop build-dependencies the build script does not use
-29c7cf74d1c1f3958bf7bce13ec25c0b1b451655 # scx_flow: bump to 5.3.5
-0cdde020247d3b2f3b620e6ff8cedc7aa8e041e4 # scx_flow: bump to 5.3.9
-3c7be8ca88f34bfce25492110a2bdbc6f0565cc9 # scx_cake: docs: keep the nightly research and state records
-4e700a7ed17bbb12fe8b06cd51d8adc3dc9129d0 # scx_cake: bench: check the call depth the older verifiers allow
-f7f7f00e9334d2809904a682574db45b8d25494d # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-06edebd13e5bafe4884245fa446c6ec47dbdd3ca # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
-42a3ff69497fd6cdf943e5b8f40e97c70ea8c4c6 # scx_flow: bump to 5.3.10
-608a018d69cd06c8c6166a8938d9ad2a45291eda # scx_flow: bump to 5.3.11
-0c6477c19303a342c99941a0f499044a3014f91b # scx_flow: bump to 5.3.12
-78d5068b44fc28d52a84ab9f101d30681bf155d0 # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
+2d0582f528b04084175b8260e3e11431f15359d4 # scx_utils: Drop three more dependencies that nothing uses
+2dd43ce91d16833bfb7d9e2ca007da0d15cd0c22 # scheds: Drop dependencies that no scheduler source refers to
+4a0a4b14006a94a91417db2b7c22c687ef98ac60 # scx_utils: Drop build-dependencies the build script does not use
+6b7b5d612fd8e4200bba459147827e4220f361c3 # scx_flow: bump to 5.3.5
+2e2624bf773875ea5e247b5ead30d3c49b7e9c6d # scx_flow: bump to 5.3.9
+773bbbf8285242c485767c0b23d81804b59b23de # scx_cake: docs: keep the nightly research and state records
+094e946fc48db1b76f789c2e20cfffc09181dbaf # scx_cake: bench: check the call depth the older verifiers allow
+21d80ce532864f9da844548685029fa12aaf18ab # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+ea9da87b1a859cf5a1edce3f8d60742d868308b2 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+55b7268ad67ce8846a82aeb4497547a8e2ce19e4 # scx_flow: bump to 5.3.10
+6ed8d057fc9c691dd85009c186e7baf2c162fafd # scx_flow: bump to 5.3.11
+e275b5ec0fe7a75328b3fe83089f570adec45a12 # scx_flow: bump to 5.3.12
+8c4d462c726da5818fe07d653bb44d37e20d7dcb # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
 )
 
 _reverts=(
