@@ -17,8 +17,6 @@
 │   ├── cachyos-settings-git.install
 │   ├── Files
 │   └── PKGBUILD
-├── cachyos-sysctl-manager-git
-│   └── PKGBUILD
 ├── cargo-lbin
 │   └── PKGBUILD
 ├── cargo-lbin-git
@@ -241,4 +239,4 @@
     ├── Files
     └── PKGBUILD
 
-81 directories, 161 files
+80 directories, 160 files
