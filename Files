@@ -11,8 +11,6 @@
 │   ├── eu.betterbird.Betterbird.desktop
 │   ├── PKGBUILD
 │   └── vendor-prefs.js
-├── cachyos-ananicy-rules-git
-│   └── PKGBUILD
 ├── cachyos-control-settings-git
 │   └── PKGBUILD
 ├── cachyos-hooks-git
@@ -245,4 +243,4 @@
     ├── Files
     └── PKGBUILD
 
-83 directories, 163 files
+82 directories, 162 files
