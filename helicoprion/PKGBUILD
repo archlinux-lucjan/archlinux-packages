@@ -1,7 +1,7 @@
 # Maintainer: Piotr Gorski <lucjan.lucjanov@gmail.com>
 
 pkgname=helicoprion
-pkgver=0.8.1
+pkgver=0.8.2
 pkgrel=1
 pkgdesc="Scheduler-focused CPU benchmark: detects EEVDF vs sched-ext, runs workloads, charts the difference"
 arch=('x86_64' 'aarch64')
@@ -11,7 +11,7 @@ depends=('glibc' 'gcc-libs')
 makedepends=('cargo')
 optdepends=('ttf-font: text on the result card (compare --png, card.png of matrix)')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
-sha256sums=('e37dea4dc3a4a15b60a6764da3e454fb265822b0b4d5e3c041172a7079b78553')
+sha256sums=('e0bba9b674369135c6388257b86297e95462598ef4b3580c2b01f077ef38c662')
 
 prepare() {
   cd "$pkgname-$pkgver"
