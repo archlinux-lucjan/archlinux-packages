@@ -8,8 +8,8 @@ _mode=release-dist
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r87.g28479fb7b
-pkgrel=3
+pkgver=1.1.5.r89.g752d510a2
+pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
 arch=('x86_64')
@@ -35,16 +35,16 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-714a8fd0decbc2ee4efbbb44a1d94cdafc041a8e # scx_flow: bump to 5.3.5
-3e593613a0c527f464ce59f02dde7d01ff4dcb85 # scx_flow: bump to 5.3.9
-2910f4d268461ca9436c792da54df4d3b6e08482 # scx_cake: docs: keep the nightly research and state records
-c0facd3724bfde70a4e643f91a9576421253c65b # scx_cake: bench: check the call depth the older verifiers allow
-b6789829564bb9b44584e4cb891ceb865398e7ee # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-44ffce6bd91c42efd1ca035df769755c19e250cd # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
-99838eeaf3afa68b49584df561ada4ee975436cd # scx_flow: bump to 5.3.10
-9af8baea6f889f0394a019cf24b5bd6c58e32bc7 # scx_flow: bump to 5.3.11
-def0690aa15684e6fa8b257519c4216bb0e20019 # scx_flow: bump to 5.3.12
-36f13bca461dc703d6ec3020917a5993c4a035ed # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
+9abbbcf1f48992a39039ee5d594ac2fcffb3cd71 # scx_flow: bump to 5.3.5
+0a9e1c0a5cfed8d4f0e84e6d51b15fe571da3b7e # scx_flow: bump to 5.3.9
+67e698214e1637b9c3bc247d5ea07d9d2b0096f9 # scx_cake: docs: keep the nightly research and state records
+f6ef8c32a791b896528eee1a76570d99841a61a1 # scx_cake: bench: check the call depth the older verifiers allow
+98e59cb404d463a482324eadca8232f08de38dfc # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+8ad910ca3c78fe7c07515244ce5779d84c86bc84 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+768516711ecd551739f8e399754f97c6ed02a1ac # scx_flow: bump to 5.3.10
+dcf276e9336a890ad8356b834a48f0f2de8f4ab7 # scx_flow: bump to 5.3.11
+5216fed31fda29e55c1efe61e4b2f9fd59da12c1 # scx_flow: bump to 5.3.12
+9ad4204b046d899650f2ae09af9f0ee5ae6a2aef # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
 )
 
 _reverts=(
