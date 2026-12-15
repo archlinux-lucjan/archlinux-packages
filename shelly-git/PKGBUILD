@@ -11,8 +11,8 @@ pkgname=(
   'shelly-notify-git'
   'shelly-notify-none-git'
 )
-pkgver=3.4.3.r6.g07cc6b08
-pkgrel=1
+pkgver=3.4.3.r24.gedfa24ba
+pkgrel=2
 arch=('x86_64' 'aarch64')
 url='https://github.com/Seafoam-Labs/Shelly-ALPM'
 license=('GPL-3.0-only')
@@ -64,6 +64,7 @@ _zig_build() {
 }
 
 _backports=(
+52bfa51f429a2fc04f607d3ed6eb368f29df4111 # test: keep expected ParallelDownloads diagnostics off stderr
 )
 
 _reverts=(
