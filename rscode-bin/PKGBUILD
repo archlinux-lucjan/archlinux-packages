@@ -3,7 +3,7 @@
 pkgname=rscode-bin
 _pkgname=rscode
 pkgver=1.151.0.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Visual Studio Code rebuilt in Rust and GPUI, without Electron (binary release)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/rokartur/rscode"
@@ -27,8 +27,12 @@ depends=(
   'webkit2gtk-4.1'
   'xdg-utils'
 )
+makedepends=('jq')
 optdepends=(
   'vulkan-driver: GPU rendering (pick the one matching your hardware)'
+  'libsecret: keyring access from the bundled Bun runtime'
+  'pipewire: accessibility signal sounds (pw-play)'
+  'libpulse: accessibility signal sounds (paplay)'
 )
 provides=("${_pkgname}=${pkgver}")
 conflicts=("${_pkgname}")
@@ -42,14 +46,35 @@ sha256sums_aarch64=('78c89359dc278326f20572062e02e1c0eb7af438b80a84e5983c9a2b27c
 prepare() {
   # Updates come from pacman: drop the feed so the app does not offer its own
   # (same as upstream's Nix, Flatpak and Snap packages).
-  sed -i '/^[[:space:]]*"updateUrl":/d' \
-    "usr/share/${_pkgname}/resources/app/product.json"
+  local _product="usr/share/${_pkgname}/resources/app/product.json"
+  jq --tab 'del(.updateUrl)' "${_product}" > "${_product}.new"
+  mv "${_product}.new" "${_product}"
 }
 
 package() {
-  # The RPM is already laid out as /usr: app in /usr/share/rscode, launcher
-  # symlink in /usr/bin, desktop entries, MIME type, icon, bash/zsh completions.
+  # The RPM is laid out as /usr: app in /usr/share/rscode, launcher symlink in
+  # /usr/bin, desktop entries, MIME type, icon, bash/zsh completions.
   cp -a --no-preserve=ownership usr "${pkgdir}/"
+
+  # Arch-dependent binaries: /usr/lib, not upstream's /usr/share. The app finds
+  # its resources relative to the executable.
+  local _app="${pkgdir}/usr/lib/${_pkgname}"
+  install -d "${pkgdir}/usr/lib"
+  mv "${pkgdir}/usr/share/${_pkgname}" "${_app}"
+  ln -sf "/usr/lib/${_pkgname}/bin/${_pkgname}" "${pkgdir}/usr/bin/${_pkgname}"
+  sed -i "s|/usr/share/${_pkgname}/${_pkgname}|/usr/lib/${_pkgname}/${_pkgname}|g" \
+    "${pkgdir}"/usr/share/applications/*.desktop
+  sed -i "s|VSCODE_PATH=\"/usr/share/${_pkgname}\"|VSCODE_PATH=\"/usr/lib/${_pkgname}\"|" \
+    "${_app}/bin/${_pkgname}"
+  if grep -rq "/usr/share/${_pkgname}/" "${pkgdir}/usr/share/applications" "${_app}/bin"; then
+    echo "leftover /usr/share/${_pkgname} path" >&2
+    return 1
+  fi
+
+  # Icon into the icon theme instead of the legacy pixmaps folder.
+  install -Dm644 "${pkgdir}/usr/share/pixmaps/${_pkgname}.png" \
+    "${pkgdir}/usr/share/icons/hicolor/512x512/apps/${_pkgname}.png"
+  rm -r "${pkgdir}/usr/share/pixmaps"
 
   # AppStream metadata: legacy appdata path -> metainfo.
   install -d "${pkgdir}/usr/share/metainfo"
@@ -60,7 +85,7 @@ package() {
   install -d "${pkgdir}/usr/share/licenses/${pkgname}"
   local _f
   for _f in LICENSE.txt NOTICE.txt ThirdPartyNotices.txt; do
-    ln -s "/usr/share/${_pkgname}/resources/app/${_f}" \
+    ln -s "/usr/lib/${_pkgname}/resources/app/${_f}" \
       "${pkgdir}/usr/share/licenses/${pkgname}/${_f}"
   done
 }
