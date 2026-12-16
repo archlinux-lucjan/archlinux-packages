@@ -1,0 +1,186 @@
+# Maintainer: Piotr Gorski <lucjan.lucjanov@gmail.com>
+
+pkgname=rscode
+pkgver=1.151.0.1
+pkgrel=1
+pkgdesc="Visual Studio Code rebuilt in Rust and GPUI, without Electron"
+arch=('x86_64' 'aarch64')
+url="https://github.com/rokartur/rscode"
+license=('Apache-2.0' 'MIT')
+# v1.151.0.1
+_commit=abd1bf2747764bb5edd04ada8f7e8df3431ade12
+# VS Code 1.151.0, the tree the port is built against
+_vscodever=1.151.0
+_vscodecommit=b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97
+# Toolchains upstream pins (.github/workflows/linux.yml). Bun is also shipped
+# next to the binary as the extension host runtime.
+_pnpmver=12.26.0
+_bunver=1.4.5
+_zigver=0.17.1
+depends=(
+  'ca-certificates'
+  'cairo'
+  'curl'
+  'gcc-libs'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'libxcb'
+  'libxkbcommon'
+  'libxkbcommon-x11'
+  'openssl'
+  'sh'
+  'sqlite'
+  'vulkan-icd-loader'
+  'wayland'
+  'webkit2gtk-4.1'
+  'xdg-utils'
+)
+makedepends=(
+  'alsa-lib'
+  'cargo'   # Rust >= 1.100 (native/rust-toolchain.toml pins 1.100.0 for rustup)
+  'clang'
+  'cmake'
+  'dbus'
+  'fontconfig'
+  'freetype2'
+  'git'
+  'jq'
+  'krb5'
+  'libsecret'
+  'libx11'
+  'libxkbfile'
+  #'nodejs-lts-krypton'
+  'nodejs'
+  'npm'
+  'python'
+  'unzip'
+  'zstd'
+)
+optdepends=(
+  'vulkan-driver: GPU rendering (pick the one matching your hardware)'
+)
+conflicts=('rscode-bin')
+# !lto: C deps built by cc-rs/node-gyp/zig are linked by rustc, which does its own LTO.
+# !strip: package-linux already strips debug info and keeps the symbol table for backtraces.
+options=('!lto' '!strip' '!debug')
+source=(
+  "rscode::git+https://github.com/rokartur/rscode.git#commit=${_commit}"
+  "vscode::git+https://github.com/microsoft/vscode.git#commit=${_vscodecommit}"
+)
+source_x86_64=(
+  "https://ziglang.org/download/${_zigver}/zig-x86_64-linux-${_zigver}.tar.xz"
+  "bun-${_bunver}-linux-x64.zip::https://github.com/oven-sh/bun/releases/download/bun-v${_bunver}/bun-linux-x64.zip"
+)
+source_aarch64=(
+  "https://ziglang.org/download/${_zigver}/zig-aarch64-linux-${_zigver}.tar.xz"
+  "bun-${_bunver}-linux-aarch64.zip::https://github.com/oven-sh/bun/releases/download/bun-v${_bunver}/bun-linux-aarch64.zip"
+)
+sha256sums=('b5e2f823693b41b1b818e4f4bc44d46e9da3e00e86d72281d9d1c716386a081c'
+            '507f9ff97bdf268901566a91dcfb050a2503380f1b2e9ddac1c29a9119c6ea25')
+sha256sums_x86_64=('3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a'
+                   '94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb')
+sha256sums_aarch64=('a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795'
+                    '18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84')
+
+_setup_env() {
+  case "${CARCH}" in
+    x86_64)  _arch=x64;   _bunarch=x64 ;;
+    aarch64) _arch=arm64; _bunarch=aarch64 ;;
+  esac
+  export PATH="${srcdir}/zig-${CARCH}-linux-${_zigver}:${srcdir}/bun-linux-${_bunarch}:${PATH}"
+  # The VS Code tree the port reads (native/vscode_src.rs, port/tools/vscode-src.ts).
+  export VSCODE_SRC="${srcdir}/vscode"
+  # Keep every cache inside $srcdir.
+  export CARGO_HOME="${srcdir}/cargo-home"
+  export CARGO_TARGET_DIR="${srcdir}/rscode/native/target"
+  export ZIG_GLOBAL_CACHE_DIR="${srcdir}/zig-cache"
+  export XDG_CACHE_HOME="${srcdir}/cache"
+  export XDG_DATA_HOME="${srcdir}/data"
+  export npm_config_cache="${srcdir}/npm-cache"
+  # CI builds on Node 24 and skips the exact .nvmrc patch-level check.
+  export VSCODE_SKIP_NODE_VERSION_CHECK=1
+}
+
+prepare() {
+  _setup_env
+
+  cd "${srcdir}/rscode"
+
+  # package-linux: keep the part that assembles the app folder, drop the
+  # tar.gz, update feed, AppImage, .deb and .rpm that follow it.
+  grep -q '^const archive = ' port/tools/package-linux
+  sed -i '/^const archive = /,$d' port/tools/package-linux
+
+  # Desktop entries, MIME type, completions, appdata and icon, written the
+  # same way upstream's .deb/.rpm scripts do (port/tools/linux/system-files.ts).
+  cat > port/tools/linux/arch-system-files.ts <<'EOF'
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { writeSystemFiles } from './system-files.ts';
+
+const [root, folder] = process.argv.slice(2);
+const product = JSON.parse(readFileSync(join(folder, 'resources/app/product.json'), 'utf8'));
+writeSystemFiles(root, folder, product, 'usr/share/zsh/site-functions');
+EOF
+
+  # Zig packages of the pinned ghostty, so `zig build` does not fetch them.
+  port/tools/fetch-ghostty-zig-packages
+
+  cd "${srcdir}/rscode/native"
+  cargo fetch --locked
+
+  # @vscode/ripgrep's postinstall asks the GitHub API: export GITHUB_TOKEN
+  # if it gets rate limited (403).
+  cd "${srcdir}/vscode"
+  npx -y "pnpm@${_pnpmver}" install
+}
+
+build() {
+  _setup_env
+
+  cd "${srcdir}/vscode"
+  npx -y "pnpm@${_pnpmver}" run compile
+
+  cd "${srcdir}/rscode"
+  bun port/tools/build-exthost
+
+  cd "${srcdir}/rscode/native"
+  # package-linux strips the debug info anyway, so do not build it.
+  CARGO_PROFILE_RELEASE_DEBUG=false cargo build --release -p app --locked
+
+  # Assembles native/target/RSCode-linux-<arch>; fetches the Open VSX
+  # built-ins (tombi, path-intellisense) on the way.
+  cd "${srcdir}/rscode"
+  bun port/tools/package-linux
+}
+
+package() {
+  _setup_env
+
+  cd "${srcdir}/rscode"
+  local _app="${pkgdir}/usr/share/${pkgname}"
+
+  install -d "${pkgdir}/usr/bin" "${pkgdir}/usr/share"
+  cp -a --no-preserve=ownership "native/target/RSCode-linux-${_arch}" "${_app}"
+  ln -s "/usr/share/${pkgname}/bin/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+
+  bun port/tools/linux/arch-system-files.ts "${pkgdir}" "${_app}"
+
+  # Updates come from pacman: drop the feed so the app does not offer its own
+  # (same as upstream's Nix, Flatpak and Snap packages).
+  sed -i '/^[[:space:]]*"updateUrl":/d' "${_app}/resources/app/product.json"
+
+  # AppStream metadata: legacy appdata path -> metainfo.
+  install -d "${pkgdir}/usr/share/metainfo"
+  mv "${pkgdir}/usr/share/appdata/com.rokartur.${pkgname}.appdata.xml" \
+    "${pkgdir}/usr/share/metainfo/com.rokartur.${pkgname}.metainfo.xml"
+  rmdir "${pkgdir}/usr/share/appdata"
+
+  install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  local _f
+  for _f in LICENSE.txt NOTICE.txt ThirdPartyNotices.txt; do
+    ln -s "/usr/share/${pkgname}/resources/app/${_f}" \
+      "${pkgdir}/usr/share/licenses/${pkgname}/${_f}"
+  done
+}

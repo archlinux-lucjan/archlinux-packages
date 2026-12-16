@@ -180,6 +180,8 @@
 ├── rate-mirrors-git
 │   └── PKGBUILD
 ├── README.md
+├── rscode
+│   └── PKGBUILD
 ├── rscode-bin
 │   └── PKGBUILD
 ├── rustup-git
@@ -241,4 +243,4 @@
     ├── Files
     └── PKGBUILD
 
-81 directories, 161 files
+82 directories, 162 files
