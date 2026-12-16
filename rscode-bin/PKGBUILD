@@ -1,0 +1,66 @@
+# Maintainer: Piotr Gorski <lucjan.lucjanov@gmail.com>
+
+pkgname=rscode-bin
+_pkgname=rscode
+pkgver=1.151.0.1
+pkgrel=1
+pkgdesc="Visual Studio Code rebuilt in Rust and GPUI, without Electron (binary release)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/rokartur/rscode"
+license=('Apache-2.0' 'MIT')
+depends=(
+  'ca-certificates'
+  'cairo'
+  'curl'
+  'gcc-libs'
+  'glib2'
+  'glibc'
+  'gtk3'
+  'libxcb'
+  'libxkbcommon'
+  'libxkbcommon-x11'
+  'openssl'
+  'sh'
+  'sqlite'
+  'vulkan-icd-loader'
+  'wayland'
+  'webkit2gtk-4.1'
+  'xdg-utils'
+)
+optdepends=(
+  'vulkan-driver: GPU rendering (pick the one matching your hardware)'
+)
+provides=("${_pkgname}=${pkgver}")
+conflicts=("${_pkgname}")
+# The binary keeps its symbol table on purpose (backtraces) and ships a prebuilt bun.
+options=('!strip' '!debug')
+source_x86_64=("${url}/releases/download/v${pkgver}/RSCode-${pkgver}-linux-x64.rpm")
+source_aarch64=("${url}/releases/download/v${pkgver}/RSCode-${pkgver}-linux-arm64.rpm")
+sha256sums_x86_64=('59b888c436fbad0fc39292bcd182592a07b307a6b3d71292d4e58b5a7e6d5971')
+sha256sums_aarch64=('78c89359dc278326f20572062e02e1c0eb7af438b80a84e5983c9a2b27cc6563')
+
+prepare() {
+  # Updates come from pacman: drop the feed so the app does not offer its own
+  # (same as upstream's Nix, Flatpak and Snap packages).
+  sed -i '/^[[:space:]]*"updateUrl":/d' \
+    "usr/share/${_pkgname}/resources/app/product.json"
+}
+
+package() {
+  # The RPM is already laid out as /usr: app in /usr/share/rscode, launcher
+  # symlink in /usr/bin, desktop entries, MIME type, icon, bash/zsh completions.
+  cp -a --no-preserve=ownership usr "${pkgdir}/"
+
+  # AppStream metadata: legacy appdata path -> metainfo.
+  install -d "${pkgdir}/usr/share/metainfo"
+  mv "${pkgdir}/usr/share/appdata/com.rokartur.${_pkgname}.appdata.xml" \
+    "${pkgdir}/usr/share/metainfo/com.rokartur.${_pkgname}.metainfo.xml"
+  rmdir "${pkgdir}/usr/share/appdata"
+
+  install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  local _f
+  for _f in LICENSE.txt NOTICE.txt ThirdPartyNotices.txt; do
+    ln -s "/usr/share/${_pkgname}/resources/app/${_f}" \
+      "${pkgdir}/usr/share/licenses/${pkgname}/${_f}"
+  done
+}
