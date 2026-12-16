@@ -2,7 +2,7 @@
 
 pkgname=rscode
 pkgver=1.151.0.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Visual Studio Code rebuilt in Rust and GPUI, without Electron"
 arch=('x86_64' 'aarch64')
 url="https://github.com/rokartur/rscode"
@@ -12,6 +12,8 @@ _commit=abd1bf2747764bb5edd04ada8f7e8df3431ade12
 # VS Code 1.151.0, the tree the port is built against
 _vscodever=1.151.0
 _vscodecommit=b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97
+# ghostty vt-1.0.2, the commit libghostty-vt-sys' build.rs would clone at build time
+_ghosttycommit=573c4a21e02311ae87844af26b6a7a179f82858e
 # Toolchains upstream pins (.github/workflows/linux.yml). Bun is also shipped
 # next to the binary as the extension host runtime.
 _pnpmver=12.26.0
@@ -38,7 +40,7 @@ depends=(
 )
 makedepends=(
   'alsa-lib'
-  'cargo'   # Rust >= 1.100 (native/rust-toolchain.toml pins 1.100.0 for rustup)
+  'cargo'   # Rust >= 1.100, checked in prepare() (rustup takes 1.100.0 from native/rust-toolchain.toml)
   'clang'
   'cmake'
   'dbus'
@@ -50,7 +52,7 @@ makedepends=(
   'libsecret'
   'libx11'
   'libxkbfile'
-  #'nodejs-lts-krypton'
+  #'nodejs-lts-krypton'   # VS Code 1.151.0 builds on Node 24 (.nvmrc)
   'nodejs'
   'npm'
   'python'
@@ -59,6 +61,9 @@ makedepends=(
 )
 optdepends=(
   'vulkan-driver: GPU rendering (pick the one matching your hardware)'
+  'libsecret: keyring access from the bundled Bun runtime'
+  'pipewire: accessibility signal sounds (pw-play)'
+  'libpulse: accessibility signal sounds (paplay)'
 )
 conflicts=('rscode-bin')
 # !lto: C deps built by cc-rs/node-gyp/zig are linked by rustc, which does its own LTO.
@@ -67,6 +72,7 @@ options=('!lto' '!strip' '!debug')
 source=(
   "rscode::git+https://github.com/rokartur/rscode.git#commit=${_commit}"
   "vscode::git+https://github.com/microsoft/vscode.git#commit=${_vscodecommit}"
+  "ghostty::git+https://github.com/ghostty-org/ghostty.git#commit=${_ghosttycommit}"
 )
 source_x86_64=(
   "https://ziglang.org/download/${_zigver}/zig-x86_64-linux-${_zigver}.tar.xz"
@@ -76,8 +82,10 @@ source_aarch64=(
   "https://ziglang.org/download/${_zigver}/zig-aarch64-linux-${_zigver}.tar.xz"
   "bun-${_bunver}-linux-aarch64.zip::https://github.com/oven-sh/bun/releases/download/bun-v${_bunver}/bun-linux-aarch64.zip"
 )
+# Git sources are pinned by commit hash.
 sha256sums=('b5e2f823693b41b1b818e4f4bc44d46e9da3e00e86d72281d9d1c716386a081c'
-            '507f9ff97bdf268901566a91dcfb050a2503380f1b2e9ddac1c29a9119c6ea25')
+            '507f9ff97bdf268901566a91dcfb050a2503380f1b2e9ddac1c29a9119c6ea25'
+            '090d196ab61d728110352ae2d4f041d61b5aa1e0948431c4f40c15631be72ac6')
 sha256sums_x86_64=('3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a'
                    '94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb')
 sha256sums_aarch64=('a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795'
@@ -88,9 +96,11 @@ _setup_env() {
     x86_64)  _arch=x64;   _bunarch=x64 ;;
     aarch64) _arch=arm64; _bunarch=aarch64 ;;
   esac
-  export PATH="${srcdir}/zig-${CARCH}-linux-${_zigver}:${srcdir}/bun-linux-${_bunarch}:${PATH}"
+  export PATH="${srcdir}/zig-${CARCH}-linux-${_zigver}:${srcdir}/bun-linux-${_bunarch}:${srcdir}/pnpm/node_modules/.bin:${PATH}"
   # The VS Code tree the port reads (native/vscode_src.rs, port/tools/vscode-src.ts).
   export VSCODE_SRC="${srcdir}/vscode"
+  # Build libghostty-vt from the pinned checkout instead of cloning it in build.rs.
+  export GHOSTTY_SOURCE_DIR="${srcdir}/ghostty"
   # Keep every cache inside $srcdir.
   export CARGO_HOME="${srcdir}/cargo-home"
   export CARGO_TARGET_DIR="${srcdir}/rscode/native/target"
@@ -98,12 +108,28 @@ _setup_env() {
   export XDG_CACHE_HOME="${srcdir}/cache"
   export XDG_DATA_HOME="${srcdir}/data"
   export npm_config_cache="${srcdir}/npm-cache"
-  # CI builds on Node 24 and skips the exact .nvmrc patch-level check.
+  # The major version is fixed by nodejs-lts-krypton; this only skips the
+  # .nvmrc patch-level check (24.22.3), which the repo package can lag behind.
+  # Upstream's CI sets it as well.
   export VSCODE_SKIP_NODE_VERSION_CHECK=1
 }
 
 prepare() {
   _setup_env
+
+  local _rustc
+  _rustc=$(cd "${srcdir}/rscode/native" && rustc --version | cut -d' ' -f2)
+  if (( $(vercmp "${_rustc%%-*}" 1.100.0) < 0 )); then
+    echo "rscode needs Rust >= 1.100.0, found ${_rustc}" >&2
+    return 1
+  fi
+
+  # The one change build.rs makes to a ghostty tree it clones itself
+  # (libghostty-vt-sys keep_variation_selectors_after_modifier_bases, "+vs16").
+  local _vs16='const emoji = prev_props.grapheme_break == .extended_pictographic;'
+  [[ $(grep -cF "${_vs16}" "${srcdir}/ghostty/src/terminal/Terminal.zig") == 1 ]]
+  sed -i "s/${_vs16}/${_vs16%;} or prev_props.grapheme_break == .emoji_modifier_base;/" \
+    "${srcdir}/ghostty/src/terminal/Terminal.zig"
 
   cd "${srcdir}/rscode"
 
@@ -127,30 +153,37 @@ EOF
   # Zig packages of the pinned ghostty, so `zig build` does not fetch them.
   port/tools/fetch-ghostty-zig-packages
 
+  # Open VSX built-ins (tombi, path-intellisense), into the folder package-linux
+  # reads; it skips the download when the versions already match.
+  port/tools/fetch-builtin-extensions \
+    "${CARGO_TARGET_DIR}/builtInExtensions-linux-${_arch}" "linux-${_arch}"
+
   cd "${srcdir}/rscode/native"
   cargo fetch --locked
+
+  npm install --no-save --no-audit --no-fund --prefix "${srcdir}/pnpm" "pnpm@${_pnpmver}"
 
   # @vscode/ripgrep's postinstall asks the GitHub API: export GITHUB_TOKEN
   # if it gets rate limited (403).
   cd "${srcdir}/vscode"
-  npx -y "pnpm@${_pnpmver}" install
+  pnpm install --frozen-lockfile
 }
 
 build() {
   _setup_env
+  export CARGO_NET_OFFLINE=true
 
   cd "${srcdir}/vscode"
-  npx -y "pnpm@${_pnpmver}" run compile
+  pnpm run compile
 
   cd "${srcdir}/rscode"
   bun port/tools/build-exthost
 
   cd "${srcdir}/rscode/native"
   # package-linux strips the debug info anyway, so do not build it.
-  CARGO_PROFILE_RELEASE_DEBUG=false cargo build --release -p app --locked
+  CARGO_PROFILE_RELEASE_DEBUG=false cargo build --release -p app --frozen
 
-  # Assembles native/target/RSCode-linux-<arch>; fetches the Open VSX
-  # built-ins (tombi, path-intellisense) on the way.
+  # Assembles native/target/RSCode-linux-<arch>.
   cd "${srcdir}/rscode"
   bun port/tools/package-linux
 }
@@ -159,17 +192,36 @@ package() {
   _setup_env
 
   cd "${srcdir}/rscode"
-  local _app="${pkgdir}/usr/share/${pkgname}"
+  # Arch-dependent binaries: /usr/lib, not upstream's /usr/share. The app finds
+  # its resources relative to the executable.
+  local _app="${pkgdir}/usr/lib/${pkgname}"
 
-  install -d "${pkgdir}/usr/bin" "${pkgdir}/usr/share"
+  install -d "${pkgdir}/usr/bin" "${pkgdir}/usr/lib" "${pkgdir}/usr/share"
   cp -a --no-preserve=ownership "native/target/RSCode-linux-${_arch}" "${_app}"
-  ln -s "/usr/share/${pkgname}/bin/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  ln -s "/usr/lib/${pkgname}/bin/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
 
   bun port/tools/linux/arch-system-files.ts "${pkgdir}" "${_app}"
 
+  # system-files.ts and the launcher's fallback assume /usr/share/rscode.
+  sed -i "s|/usr/share/${pkgname}/${pkgname}|/usr/lib/${pkgname}/${pkgname}|g" \
+    "${pkgdir}"/usr/share/applications/*.desktop
+  sed -i "s|VSCODE_PATH=\"/usr/share/${pkgname}\"|VSCODE_PATH=\"/usr/lib/${pkgname}\"|" \
+    "${_app}/bin/${pkgname}"
+  if grep -rq "/usr/share/${pkgname}/" "${pkgdir}/usr/share/applications" "${_app}/bin"; then
+    echo "leftover /usr/share/${pkgname} path" >&2
+    return 1
+  fi
+
   # Updates come from pacman: drop the feed so the app does not offer its own
   # (same as upstream's Nix, Flatpak and Snap packages).
-  sed -i '/^[[:space:]]*"updateUrl":/d' "${_app}/resources/app/product.json"
+  local _product="${_app}/resources/app/product.json"
+  jq --tab 'del(.updateUrl)' "${_product}" > "${_product}.new"
+  mv "${_product}.new" "${_product}"
+
+  # Icon into the icon theme instead of the legacy pixmaps folder.
+  install -Dm644 "${pkgdir}/usr/share/pixmaps/${pkgname}.png" \
+    "${pkgdir}/usr/share/icons/hicolor/512x512/apps/${pkgname}.png"
+  rm -r "${pkgdir}/usr/share/pixmaps"
 
   # AppStream metadata: legacy appdata path -> metainfo.
   install -d "${pkgdir}/usr/share/metainfo"
@@ -180,7 +232,7 @@ package() {
   install -d "${pkgdir}/usr/share/licenses/${pkgname}"
   local _f
   for _f in LICENSE.txt NOTICE.txt ThirdPartyNotices.txt; do
-    ln -s "/usr/share/${pkgname}/resources/app/${_f}" \
+    ln -s "/usr/lib/${pkgname}/resources/app/${_f}" \
       "${pkgdir}/usr/share/licenses/${pkgname}/${_f}"
   done
 }
