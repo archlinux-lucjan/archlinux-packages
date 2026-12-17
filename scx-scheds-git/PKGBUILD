@@ -8,7 +8,7 @@ _mode=release-dist
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r118.gdb1614b74
+pkgver=1.1.5.r120.ga16daed6e
 pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
@@ -35,19 +35,12 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-7a99a0f0931f118a1030609bad204b39e4c23138 # scx_flow: bump to 5.3.5
-73b26183cbe460203ea68674987be9b98923bba2 # scx_flow: bump to 5.3.9
-2e21d03783849d8d6900965ad10ca8dfb69c0203 # scx_cake: docs: keep the nightly research and state records
-17c30e75414d201822e89130043bef7596a94af0 # scx_cake: bench: check the call depth the older verifiers allow
-8b87b4e505b085fab04275da1a275984063cf7cb # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-167cef703a134555088ce9b4b5b63142ed019749 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
-93bad3708661276e40f0d06b281208494c068f59 # scx_flow: bump to 5.3.10
-5891c2a0f2fb438c01e7332d57266455821e3a18 # scx_flow: bump to 5.3.11
-8023ed726e3343c5d8431e5c128803ca83e3e414 # scx_flow: bump to 5.3.12
-4ed78569403e02e625b49200a49055c7a529f477 # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
-2034ee82bb62ac87ea5b6666272a19472616b33d # scx_flow: bump to 5.3.13
-adc5f48f682326ed29ef9c7203e9d317841f96ca # scx_cake: Recalibrate handoff window and preserve short-burst locality (v1.4.7)
-1cbebadf1863cb8b07d2df2c79919eab9bbca0f8 # scx_flow: bump to 5.3.16
+fab5357ead6e2a20c984d5a6fc1c264b31dcdd52 # scx_cake: docs: keep the nightly research and state records
+bfa953e95ba73a48b32efd1f8ed8cdfa536f0bca # scx_cake: bench: check the call depth the older verifiers allow
+b77e5b64b7e525b8fa820e45807405da7b967948 # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+54aaaf99cce2822114b5e401d443cb562f4f1383 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+0fc5db3ff559d15492598fb751048679172c91f2 # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
+ce72c89b88891a3f29fe0e3bf41ceeadf1ba37ea # scx_cake: Recalibrate handoff window and preserve short-burst locality (v1.4.7)
 )
 
 _reverts=(
