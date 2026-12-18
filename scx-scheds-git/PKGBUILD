@@ -9,7 +9,7 @@ _mode=release-dist
 pkgname=scx-scheds-git
 _gitname=scx
 pkgver=1.1.5.r124.g212d66b2f
-pkgrel=1
+pkgrel=2
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
 arch=('x86_64')
@@ -41,6 +41,8 @@ c76f07b739c2cf87afef5e4a6c6f4dc864da5f38 # scx_cake: detect hybrid core tiers fr
 a0308f25e7f8d2cb1b4766c772903e4171312f48 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
 aff11b730fde28b49532f00e77e8bd3a80ac06e8 # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
 e58f40b9c08c818570d88b37c9b3d01fd336c78d # scx_cake: Recalibrate handoff window and preserve short-burst locality (v1.4.7)
+6cb5a34377d3b7cdc6212e7164882c5bf07e8978 # Cargo: update signal-hook and itertools
+9c2fbbf4d22a7699bec1475a36b0023e047b4651 # Cargo: update dependencies to latest versions
 )
 
 _reverts=(
