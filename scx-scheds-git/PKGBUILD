@@ -8,7 +8,7 @@ _mode=release-dist
 
 pkgname=scx-scheds-git
 _gitname=scx
-pkgver=1.1.5.r130.g357b5a178
+pkgver=1.1.5.r132.g4c41df558
 pkgrel=1
 pkgdesc='sched_ext schedulers and tools'
 url='https://github.com/sched-ext/scx'
@@ -35,12 +35,12 @@ source=("git+https://github.com/sched-ext/scx")
 sha256sums=('SKIP')
 
 _backports=(
-22edee437638051c5dec9dca4e67f328e058a7e6 # scx_cake: docs: keep the nightly research and state records
-7b4957ea69381499d421a74f55981d47e914d089 # scx_cake: bench: check the call depth the older verifiers allow
-2becb2a7a4603ff7af4a5eab42cd215da5a16e90 # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
-238c3de15cc0c8c04e343f53e86591deb3fb85f3 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
-905b7f3950674c40415827d51abd52415933fbc6 # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
-d9fc5a77cc2316a331921ea9717a52c162b0791b # scx_cake: Recalibrate handoff window and preserve short-burst locality (v1.4.7)
+8decdba36e297fef87a431c37f0e461a2cadcb4a # scx_cake: docs: keep the nightly research and state records
+a886cec020fc37740611bfd4539ad6377e44f91b # scx_cake: bench: check the call depth the older verifiers allow
+d34ffb2c8a0f90b7ea919125429faab01d73ec6c # scx_cake: detect hybrid core tiers from kernel classes and cpu_capacity
+6689d0f311ad77ede729169b7de52b23f1933c83 # scx_cake: Calibrate adaptive handoff and exclude IRQ-hot cores from homes (v1.4.5)
+b007ba050c628b01b0fa9d4507216af3f39f137f # scx_cake: Replace IRQ sink polling with event-driven BPF detection (v1.4.6)
+be5c88a2382f12f7360dff90d69d60536f97f266 # scx_cake: Recalibrate handoff window and preserve short-burst locality (v1.4.7)
 )
 
 _reverts=(
